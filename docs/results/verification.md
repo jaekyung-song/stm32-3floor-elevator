@@ -5,7 +5,7 @@
 - 2026-12-15: STM32CubeIDE rebuild of a fresh GitHub clone (`dc699c0`): **PASS — 0 errors, 1 warning**. See the rebuild record below.
 - Hardware retest: not performed.
 
-The C harness uses the original `ruler.c`, mock HAL and HC-SR04 functions. The Python harness exercises `protocol.py`; it does not verify the MCU packet parser, serial driver, GUI behavior, or end-to-end communications.
+The initial C harness uses original `ruler.c` with mocked HAL and HC-SR04. The initial Python harness tests `protocol.py` only. The supplementary integration harness below separately exercises the original MCU packet parser, UART callbacks, remote service and Python protocol with mocked hardware.
 
 The prior November presentation describes seven floor-request scenarios as PC-simulated. The original simulator or its execution log is not included in the selected project archive; those scenarios are not counted as new verified tests.
 
@@ -27,4 +27,8 @@ The compiler reported a possible formatted-output truncation at `display.c:55` (
 
 ## Supplementary host verification — 2026-12-15
 
-Executed 22,001 synthetic ECHO-duration input cases and six synthetic median-filter windows using original `ruler.c`; all expected values matched. Existing 26 host cases also passed on rerun. UART wire-time calculations are theoretical, not a latency measurement. See [analysis](quantitative-analysis.md) and [actual output](quantitative-tests.txt). No new hardware test or MCU rebuild was performed for this documentation-only addition.
+Executed 22,001 synthetic ECHO-duration input cases and six synthetic median-filter windows using original `ruler.c`; all expected values matched. Existing 26 host cases also passed on rerun. UART wire-time calculations are theoretical, not a latency measurement. See [analysis](quantitative-analysis.md) and [actual output](quantitative-tests.txt). No new hardware test or MCU rebuild was performed for this supplementary host test addition.
+
+## MCU–PC protocol compatibility — 2026-12-15
+
+21/21 host integration checks passed using original C UART parser and remote service with original Python frame builder/parser. Mocked HAL and downstream services provide synthetic inputs. The initial 26 host unit checks and the supplemental distance tests also passed on rerun. See [scope and reproduction](uart-compatibility.md) and [actual output](uart-compatibility-tests.txt). This does not measure physical UART timing, real sensor or elevator FSM operation, or GUI behavior. No new MCU build or hardware run was performed.
