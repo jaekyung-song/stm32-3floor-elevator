@@ -38,6 +38,8 @@
 
 발표자료의 역할 구분에 근거한 기능별 담당 범위입니다. 모든 관련 함수 또는 드라이버를 독자 작성했다는 의미는 아닙니다.
 
+> **설계 차별점** — 거리 표시와 실제 층 정지를 분리하고, 중앙값·이동 방향으로 거리 표시를 안정화했습니다. LCD 줄 캐싱으로 중복 출력을 줄였으며, UART 수신과 명령 처리를 큐로 분리하여 MCU–PC 통신을 구성했습니다. 각 기능은 원본 코드 및 검증 기록으로 확인할 수 있습니다.
+
 ## 3. System Architecture
 
 ```mermaid
@@ -132,14 +134,15 @@ flowchart TD
 | --- | --- | --- |
 | 거리 처리 서비스 | **13/13 PASS** | 실제 ruler.c + 모의 HAL/센서 |
 | PC UART 프로토콜 | **13/13 PASS** | 실제 protocol.py 프레임 및 응답 해석 |
-| 전체 PC 로직 테스트 | **26/26 PASS** | 위 두 테스트 합계 |
+| 기본 PC 단위 테스트 | **26/26 PASS** | 위 두 테스트 합계 |
+| MCU C–Python 프로토콜 호환성 | **21/21 PASS** | 실제 C 파서·remote + Python 프로토콜 / 모의 HAL·센서 |
 | Python 문법 검사 | **3/3 PASS** | `compile()` |
 | 원본 보존 | **148/148 일치** | 선별 파일 SHA-256 |
 | Release 영상 | **SHA-256 일치** | 원본 미디어 기록과 비교 |
 | 실물 동작 | 기존 11월 시연 기록 | 재검증 아님 |
 | MCU 전체 재빌드 | **PASS — 0 errors, 1 warning** | 12월 15일 GitHub clone (`dc699c0`), ELF 생성 |
 
-PC 테스트와 MCU 빌드는 실제 UART ISR, 센서·모터, GUI 실행 및 실물 동작을 새로 검증한 것이 아닙니다.
+PC 테스트에서는 UART 수신 콜백을 호스트에서 호출하며, 실제 MCU 인터럽트 타이밍·전기적 통신·센서·모터·GUI 실행 및 실물 동작을 새로 검증하지 않았습니다.
 
 ### STM32CubeIDE 재빌드 · 2026.12.15
 
@@ -169,6 +172,23 @@ GitHub 초기 커밋 `dc699c0`을 별도 검증 Workspace에 가져와 원본 �
 거리 결과는 소프트웨어 정수 연산 및 합성 입력의 필터 효과이며, 실제 센서 정확도가 아닙니다. UART 값은 이론적 전송 시간으로 MCU 처리·큐·USB·OS 지연을 포함하지 않습니다. 기존 26개 PC 단위 테스트와 구분한 추가 분석입니다.
 
 [추가 검증 및 UART 분석](docs/results/quantitative-analysis.md) · [실행 로그](docs/results/quantitative-tests.txt) · [테스트 소스](tests/test_ruler_quantitative.c)
+
+### MCU–PC 프로토콜 호환성 검증 · 2026.12.15
+
+원본 `uart_protocol.c`와 `remote.c`를 PC에서 컴파일하고, 원본 `protocol.py`의 요청 프레임을 수신 콜백에 입력해 C 응답 바이트 및 Python 디코딩 결과를 비교했습니다.
+
+| 확인 항목 | 결과 |
+| --- | --- |
+| 프레임 분할 및 메인 루프 처리 | 2/2 PASS |
+| 층 호출 및 모의 수락·거부 | 4/4 PASS |
+| 상태·환경·시간 조회 및 미확인 데이터 | 7/7 PASS |
+| 체크섬·길이 오류·복구 및 미지원 명령 | 6/6 PASS |
+| 수신 큐 포화 및 복구 | 2/2 PASS |
+| **합계** | **21/21 PASS** |
+
+실제 C 로직과 Python 프로토콜의 호환성을 검증했습니다. 층 호출 수락·거부, 센서 값은 모의 서비스로 설정했으므로 실제 운행 FSM 및 물리 통신 시험은 아닙니다. 큐 포화 시 신규 패킷이 폐기되는 동작도 확인했습니다.
+
+[호환성 검증 및 재현 방법](docs/results/uart-compatibility.md) · [실행 로그](docs/results/uart-compatibility-tests.txt) · [테스트 소스](tests/test_uart_compatibility.py)
 
 ## 7. Troubleshooting
 
