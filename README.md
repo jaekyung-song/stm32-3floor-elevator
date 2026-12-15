@@ -77,8 +77,8 @@ flowchart TD
 | --- | --- |
 | MCU / Clock | STM32F411RET6 / 100 MHz |
 | 개발 환경 | STM32CubeIDE, CubeMX 6.18.1, STM32Cube FW_F4 V1.28.3 |
-| 구동 | 28BYJ-48 스텝모터 / ULN2003 (발표자료) |
-| 층 감지 | 포토인터럽터 3개 / EXTI rising |
+| 구동 | 28BYJ-48 스텝모터 (발표자료) |
+| 층 감지 | 포토인터럽터 3개 / EXTI 상승 에지 |
 | 거리 | HC-SR04 / TIM10 1 μs tick / EXTI 양 에지 |
 | 환경·표시 | DHT11, DS3231, 16×2 LCD / I2C1 100 kHz |
 | 소리 | TIM1 CH4 PWM |
@@ -132,21 +132,21 @@ flowchart TD
 
 | 검증 대상 | 결과 | 확인 범위 |
 | --- | --- | --- |
-| 거리 처리 서비스 | **13/13 PASS** | 실제 ruler.c + 모의 HAL/센서 |
-| PC UART 프로토콜 | **13/13 PASS** | 실제 protocol.py 프레임 및 응답 해석 |
+| 거리 처리 서비스 | **13/13 PASS** | 원본 `ruler.c` + 모의 HAL·센서 |
+| PC UART 프로토콜 | **13/13 PASS** | 원본 `protocol.py`의 프레임 및 응답 해석 |
 | 기본 PC 단위 테스트 | **26/26 PASS** | 위 두 테스트 합계 |
 | MCU C–Python 프로토콜 호환성 | **21/21 PASS** | 실제 C 파서·remote + Python 프로토콜 / 모의 HAL·센서 |
 | Python 문법 검사 | **3/3 PASS** | `compile()` |
 | 원본 보존 | **148/148 일치** | 선별 파일 SHA-256 |
 | Release 영상 | **SHA-256 일치** | 원본 미디어 기록과 비교 |
 | 실물 동작 | 기존 11월 시연 기록 | 재검증 아님 |
-| MCU 전체 재빌드 | **PASS — 0 errors, 1 warning** | 12월 15일 GitHub clone (`dc699c0`), ELF 생성 |
+| MCU 전체 재빌드 | **PASS — 0 errors, 1 warning** | 12월 15일 GitHub 복제본 (`dc699c0`), ELF 생성 |
 
 PC 테스트에서는 UART 수신 콜백을 호스트에서 호출하며, 실제 MCU 인터럽트 타이밍·전기적 통신·센서·모터·GUI 실행 및 실물 동작을 새로 검증하지 않았습니다.
 
 ### STM32CubeIDE 재빌드 · 2026.12.15
 
-GitHub 초기 커밋 `dc699c0`을 별도 검증 Workspace에 가져와 원본 펌웨어 수정 및 CubeMX 코드 재생성 없이 재빌드했습니다.
+GitHub 초기 커밋 `dc699c0`을 별도 검증 작업 공간에 가져와 원본 펌웨어 수정 및 CubeMX 코드 재생성 없이 재빌드했습니다.
 
 | 항목 | 결과 |
 | --- | --- |
