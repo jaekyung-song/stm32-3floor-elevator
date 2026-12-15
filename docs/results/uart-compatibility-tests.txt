@@ -1,0 +1,39 @@
+2026-12-15 — MCU C / Python protocol compatibility (host-only)
+Environment: Linux, GCC 14.2.0, Python 3
+Command: python -S tests/test_uart_compatibility.py
+PASS partial request: no response
+PASS ISR queues; no reply before remote task
+PASS 2F call: zero-based dispatch and exact response
+PASS rejected call response
+PASS invalid floor rejected
+PASS missing floor payload rejected
+PASS status exact frame and Python decode
+PASS temperature exact frame and decode
+PASS distance exact frame and decode
+PASS RTC exact frame and decode
+PASS unknown floor/distance status
+PASS unknown distance response
+PASS invalid temperature response
+PASS unknown command error
+PASS bad checksum discarded
+PASS valid frame after checksum failure
+PASS noise and invalid length recovery
+PASS UART error callback resets parser
+PASS maximum valid LEN 15
+PASS queue FIFO: first three retained, fourth dropped
+PASS queue recovers after drain
+21/21 PASS
+Exit code: 0
+
+Regression reruns: original ruler 13/13, Python protocol 13/13.
+Supplementary quantitative ruler rerun: 22001/22001 conversion inputs, 6/6 filter windows.
+All exit codes: 0.
+Git blob SHA verified against uploaded test files and the three original source files:
+tests/uart_stubs/stm32f4xx_hal.h b0aeae9c9043e6472e54933ff574253556a62099
+tests/uart_host_shim.c b477a27b00da4d0a58d9baecffbb6943f3d317e0
+tests/test_uart_compatibility.py 9daa4350bef073901dc12c67b1c204b7645861d4
+Core/Src/driver/uart_protocol/uart_protocol.c 1c95377324b23ac18881c800c884a0d98771814a
+Core/Src/ap/service/remote/remote.c 4febda4f0ddd61735819ab536a3e2dee6148d8d8
+pc_app/protocol.py 0b25f62457860a62f47605f3bacfd4918191be4e
+
+Scope: actual C parser, UART callback and remote service run on PC with mocked HAL and mocked elevator/sensor service boundaries; actual Python frame builder/parser and decoders. Invalid-floor acceptance is modeled by the elevator_request stub, not a new FSM validation. No physical UART, GUI execution, hardware timing, or MCU rebuild in this test.
