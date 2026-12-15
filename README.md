@@ -10,10 +10,10 @@
 
 [실물 시연](#1-demo) · [개인 기여도](#2-contribution) · [시스템 설계](#3-system-architecture) · [검증 결과](#6-verification--results) · [빌드 가이드](docs/build.md)
 
-| 거리 처리 로직 | PC UART 프로토콜 | MCU 재빌드 | 원본 보존 |
+| 거리 처리 로직 | MCU–PC 프로토콜 호환성 | MCU 재빌드 | 원본 보존 |
 | :---: | :---: | :---: | :---: |
-| **13/13 PASS** | **13/13 PASS** | **PASS** | **148/148 일치** |
-| PC 단위 테스트 | PC 단위 테스트 | 0 errors, 1 warning | 선별 파일 SHA-256 |
+| **13/13 PASS** | **21/21 PASS** | **PASS** | **148/148 일치** |
+| PC 단위 테스트 | 모의 HAL 연동 검증 | 0 errors, 1 warning | 선별 파일 SHA-256 |
 
 ## 1. Demo
 
