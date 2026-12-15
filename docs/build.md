@@ -51,3 +51,13 @@ python tests/test_protocol.py
 ```
 
 Linux/GCC 예시입니다. Windows에서 GCC를 사용하는 경우 실행 파일 경로를 환경에 맞게 지정합니다. MCU 재빌드와 별개입니다.
+
+### Supplementary tests (Linux/GCC)
+
+```sh
+gcc -std=c11 -I. -Itests/stubs tests/test_ruler_quantitative.c -o /tmp/ruler_quantitative
+/tmp/ruler_quantitative
+python -S tests/test_uart_compatibility.py
+```
+
+The UART test builds a temporary Linux shared library from original C sources and uses Python's standard-library ctypes. No physical board or serial port is required. See [distance analysis](results/quantitative-analysis.md) and [UART compatibility](results/uart-compatibility.md). These are PC verification steps, not MCU rebuild instructions.
