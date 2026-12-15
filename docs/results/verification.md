@@ -24,3 +24,7 @@ The project was imported from a fresh clone of `main` at initial commit `dc699c0
 | Post-build Git status | Only `.settings/language.settings.xml` modified; no tracked application, driver, or Python source changes reported |
 
 The compiler reported a possible formatted-output truncation at `display.c:55` (`snprintf(floor_str, sizeof(floor_str), "%dF", floor + 1)`). `floor_str` has four bytes; expected floor labels `1F`–`3F` fit, but the compiler cannot establish that range from the `int` return value. The original firmware was not edited or the warning suppressed. This is a build verification, not a hardware retest or a proof of runtime correctness.
+
+## Supplementary host verification — 2026-12-15
+
+Executed 22,001 synthetic ECHO-duration input cases and six synthetic median-filter windows using original `ruler.c`; all expected values matched. Existing 26 host cases also passed on rerun. UART wire-time calculations are theoretical, not a latency measurement. See [analysis](quantitative-analysis.md) and [actual output](quantitative-tests.txt). No new hardware test or MCU rebuild was performed for this documentation-only addition.
