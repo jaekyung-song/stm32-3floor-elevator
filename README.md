@@ -158,6 +158,18 @@ GitHub 초기 커밋 `dc699c0`을 별도 검증 Workspace에 가져와 원본 �
 
 [테스트 코드](tests/) · [실행 로그](docs/results/host-tests.txt) · [검증 범위](docs/results/verification.md)
 
+### 거리 처리 정량 검증 및 UART 전송 시간 분석 · 2026.12.15
+
+| 항목 | 결과 | 검증 범위 |
+| --- | --- | --- |
+| 거리 변환 | 22,001/22,001 입력 일치 · 최대 절삭 오차 0.999 cm | 가상 ECHO 1,000–23,000 μs, 기존 ruler.c 실행 |
+| Median Filter | 6/6 일치 · MAE 17.833 → 0.500 cm | 가상 50 cm 기준, 각 창의 마지막 원시값 대비 필터 출력 |
+| UART 전송 시간 | 층 호출 0.868 ms · 상태 조회 1.215 ms | 115200 bps, 8N1 기준 요청·응답 직렬화 시간 계산 |
+
+거리 결과는 소프트웨어 정수 연산 및 합성 입력의 필터 효과이며, 실제 센서 정확도가 아닙니다. UART 값은 이론적 전송 시간으로 MCU 처리·큐·USB·OS 지연을 포함하지 않습니다. 기존 26개 PC 단위 테스트와 구분한 추가 분석입니다.
+
+[추가 검증 및 UART 분석](docs/results/quantitative-analysis.md) · [실행 로그](docs/results/quantitative-tests.txt) · [테스트 소스](tests/test_ruler_quantitative.c)
+
 ## 7. Troubleshooting
 
 | 문제 | 원인 및 해결 |
