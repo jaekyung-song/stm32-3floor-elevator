@@ -4,7 +4,7 @@
 
 3층 엘리베이터 모형의 위치 감지와 운행 제어에 초음파 거리 표시 안정화, LCD·부저 안내 및 UART 기반 PC GUI를 통합한 프로젝트입니다.
 
-`NUCLEO-F411RE` · `C` · `STM32 HAL` · `EXTI` · `Timer` · `I2C` · `UART` · `Python`
+`NUCLEO-F411RE` · `C` · `STM32 HAL` · `EXTI` · `Timer` · `PWM` · `I2C` · `UART` · `Python`
 
 **2인 팀 프로젝트** · 2026.11 · 출력 및 통신 담당 · 11월 9일 발표자료 기준
 
@@ -25,7 +25,7 @@
 
 **[실물 시연 영상 (MP4 원본 다운로드)](https://github.com/jaekyung-song/stm32-3floor-elevator/releases/download/v1.0.0/elevator-demo.mp4)** · [Release v1.0.0](https://github.com/jaekyung-song/stm32-3floor-elevator/releases/tag/v1.0.0)
 
-2026년 11월 제작 당시 시연 영상이며, 일반 Git 파일 용량 제한을 초과하여 Release 자산으로 등록했습니다 (112,297,073 bytes). 기본 운행, 중간 정차 및 재출발, PC GUI 연동을 확인할 수 있습니다.
+2026년 11월 제작 당시의 시연 영상입니다. 일반 Git 파일 용량 제한을 초과하여 Release 자산으로 등록했으며, 원본 파일과 바이트 수(112,297,073 bytes) 및 SHA-256이 일치합니다. 기본 운행, 중간 정차 및 재출발, PC GUI 연동을 확인할 수 있습니다.
 
 ## 2. Contribution
 
@@ -49,7 +49,7 @@ flowchart TD
     E --> LED[Floor LEDs]
     E --> S[Sound service] --> B[TIM1 PWM buzzer]
     US[HC-SR04] --> EX
-    EX --> R[Ruler service / TIM10]
+    EX --> H[HC-SR04 driver / TIM10] --> R[Ruler service]
     E -->|Direction via ap_main| R
     DHT[DHT11] --> T[TempHumid]
     RTC[DS3231] --> C[TimeClock]
@@ -124,7 +124,7 @@ flowchart TD
 
 ### Elevator FSM — 팀원 담당
 
-`HOMING`, `IDLE`, `MOVING`, `DOOR` 상태를 사용합니다. 시작 시 위치를 확인하거나 아래 방향으로 탐색하고, 진행 방향 앞쪽의 유효한 요청을 받아 중간 정차합니다. 도착 대기 2초 후 남은 요청을 처리하며, 층 감지가 30초 동안 없으면 정지합니다. 이 교육용 모형의 정지 로직은 인증된 산업용 안전장치가 아닙니다.
+`HOMING`, `IDLE`, `MOVING`, `DOOR` 상태를 사용합니다. 시작 시 위치를 확인하거나 아래 방향으로 탐색하고, 진행 방향 앞쪽의 유효한 요청을 받아 중간 정차합니다. 도착 대기 상태(`DOOR`)는 2초간 정차하는 논리 상태이며 물리적 문 구동을 의미하지 않습니다. 이동 또는 초기 위치 탐색 중 30초 동안 층 감지가 없으면 정지합니다. 이 교육용 모형의 정지 로직은 인증된 산업용 안전장치가 아닙니다.
 
 ## 6. Verification & Results
 
@@ -132,12 +132,29 @@ flowchart TD
 | --- | --- | --- |
 | 거리 처리 서비스 | **13/13 PASS** | 실제 ruler.c + 모의 HAL/센서 |
 | PC UART 프로토콜 | **13/13 PASS** | 실제 protocol.py 프레임 및 응답 해석 |
-| Python 문법 검사 | **3/3 PASS** | compile() |
+| 전체 PC 로직 테스트 | **26/26 PASS** | 위 두 테스트 합계 |
+| Python 문법 검사 | **3/3 PASS** | `compile()` |
 | 원본 보존 | **148/148 일치** | 선별 파일 SHA-256 |
+| Release 영상 | **SHA-256 일치** | 원본 미디어 기록과 비교 |
 | 실물 동작 | 기존 11월 시연 기록 | 재검증 아님 |
 | MCU 전체 재빌드 | **PASS — 0 errors, 1 warning** | 12월 15일 GitHub clone (`dc699c0`), ELF 생성 |
 
-12월 15일 PC 테스트를 다시 실행하고 STM32CubeIDE에서 GitHub clone을 재빌드했습니다. ELF의 text/data/bss는 각각 31,336 / 164 / 2,596 bytes입니다. `display.c:55`의 문자열 출력 길이 경고 1건은 원본 보존을 위해 수정하지 않았습니다. 빌드 후 Git 상태에서 IDE 설정 파일(`.settings/language.settings.xml`)만 변경된 것으로 확인했습니다. PC 테스트와 MCU 빌드는 실제 UART ISR, 센서·모터, GUI 실행 및 실물 동작을 검증하지 않습니다.
+PC 테스트와 MCU 빌드는 실제 UART ISR, 센서·모터, GUI 실행 및 실물 동작을 새로 검증한 것이 아닙니다.
+
+### STM32CubeIDE 재빌드 · 2026.12.15
+
+GitHub 초기 커밋 `dc699c0`을 별도 검증 Workspace에 가져와 원본 펌웨어 수정 및 CubeMX 코드 재생성 없이 재빌드했습니다.
+
+| 항목 | 결과 |
+| --- | --- |
+| Build | 성공 |
+| Errors / Warnings | 0 / 1 |
+| 빌드 시간 | 5.293초 |
+| ELF text | 31,336 bytes |
+| ELF data | 164 bytes |
+| ELF bss | 2,596 bytes |
+
+`display.c:55`의 문자열 출력 길이 경고 1건은 원본 보존을 위해 수정하지 않았습니다. 빌드 후 Git 상태에서 IDE 설정 파일(`.settings/language.settings.xml`)만 변경되었으며 추적 대상 펌웨어와 Python 소스는 변경되지 않았습니다.
 
 [테스트 코드](tests/) · [실행 로그](docs/results/host-tests.txt) · [검증 범위](docs/results/verification.md)
 
@@ -146,7 +163,7 @@ flowchart TD
 | 문제 | 원인 및 해결 |
 | --- | --- |
 | LCD 글자가 섞임 | 여러 서비스가 같은 줄을 직접 변경 → display로 출력 담당 통합 및 줄 캐싱 |
-| 이동 중 거리 표시가 멈춤 | 센서 설치 방향과 필터 방향이 반대 → 상승 증가, 하강 감소로 일치 |
+| 이동 중 거리 표시가 멈춤 | 센서 설치 방향과 필터 방향이 반대 → 상승 시 증가, 하강 시 감소를 허용하도록 방향 연동 |
 
 위 내용은 11월 9일 발표자료에 기록된 해결 과정이며 정량 개선율은 측정하지 않았습니다.
 
