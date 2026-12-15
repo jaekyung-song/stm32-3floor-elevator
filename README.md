@@ -10,10 +10,10 @@
 
 [실물 시연](#1-demo) · [개인 기여도](#2-contribution) · [시스템 설계](#3-system-architecture) · [검증 결과](#6-verification--results) · [빌드 가이드](docs/build.md)
 
-| 거리 처리 로직 | PC UART 프로토콜 | 원본 보존 |
-| :---: | :---: | :---: |
-| **13/13 PASS** | **13/13 PASS** | **148/148 일치** |
-| PC 단위 테스트 | PC 단위 테스트 | 선별 파일 SHA-256 |
+| 거리 처리 로직 | PC UART 프로토콜 | MCU 재빌드 | 원본 보존 |
+| :---: | :---: | :---: | :---: |
+| **13/13 PASS** | **13/13 PASS** | **PASS** | **148/148 일치** |
+| PC 단위 테스트 | PC 단위 테스트 | 0 errors, 1 warning | 선별 파일 SHA-256 |
 
 ## 1. Demo
 
@@ -131,9 +131,9 @@ flowchart TD
 | Python 문법 검사 | **3/3 PASS** | compile() |
 | 원본 보존 | **148/148 일치** | 선별 파일 SHA-256 |
 | 실물 동작 | 기존 11월 시연 기록 | 재검증 아님 |
-| MCU 전체 재빌드 | 미수행 | STM32CubeIDE Clean Build 예정 |
+| MCU 전체 재빌드 | **PASS — 0 errors, 1 warning** | 12월 15일 GitHub clone (`dc699c0`), ELF 생성 |
 
-12월 15일 준비본에서 PC 테스트를 다시 실행했습니다. 테스트는 실제 UART ISR, 센서·모터, GUI 실행 및 MCU 전체 빌드를 보증하지 않습니다.
+12월 15일 PC 테스트를 다시 실행하고 STM32CubeIDE에서 GitHub clone을 재빌드했습니다. ELF의 text/data/bss는 각각 31,336 / 164 / 2,596 bytes입니다. `display.c:55`의 문자열 출력 길이 경고 1건은 원본 보존을 위해 수정하지 않았습니다. 빌드 후 Git 상태에서 IDE 설정 파일(`.settings/language.settings.xml`)만 변경된 것으로 확인했습니다. PC 테스트와 MCU 빌드는 실제 UART ISR, 센서·모터, GUI 실행 및 실물 동작을 검증하지 않습니다.
 
 [테스트 코드](tests/) · [실행 로그](docs/results/host-tests.txt) · [검증 범위](docs/results/verification.md)
 
@@ -165,7 +165,7 @@ stm32-3floor-elevator/
 - 일부 동기식 HAL 호출 및 DHT11 읽기 때문에 실제 모터 스텝 간격이 지연될 수 있습니다.
 - UART 수신 링 큐는 4슬롯 중 최대 3패킷을 보관하며, 가득 찰 때 신규 패킷을 폐기합니다.
 - 거리 필터링은 표시 안정화를 위한 처리이며 거리 오차, 반복 운행 성공률 및 실제 응답 시간을 정량 검증하지 않았습니다.
-- 실물 재검증, 전체 UART 연동 시험 및 STM32CubeIDE 재빌드는 아직 수행하지 않았습니다.
+- 실물 재검증과 전체 UART 연동 시험은 아직 수행하지 않았습니다. MCU 재빌드에서 확인한 `display.c`의 문자열 출력 길이 경고는 향후 개선 대상으로 남겨 두었습니다.
 
 ## 10. Source & Attribution
 
