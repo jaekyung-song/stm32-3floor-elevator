@@ -1,0 +1,15 @@
+2026-12-15 — supplementary host-only verification
+Build: gcc -std=c11 -I. -Itests/stubs tests/test_ruler_quantitative.c -o /tmp/ruler_quantitative
+Run: /tmp/ruler_quantitative
+Conversion: 22001/22001 PASS; MAE 0.499477 cm; max error 0.999 cm
+Window 1: [50,50,110] last=110 filtered=50 PASS
+Window 2: [2,50,50] last=50 filtered=50 PASS
+Window 3: [49,50,51] last=51 filtered=50 PASS
+Window 4: [48,51,95] last=95 filtered=51 PASS
+Window 5: [50,20,49] last=49 filtered=49 PASS
+Window 6: [51,51,50] last=50 filtered=51 PASS
+Filter: 6/6 PASS; last-sample MAE 17.833 cm; filtered MAE 0.500 cm
+
+Exit code: 0
+Existing host regressions rerun: ruler 13/13 PASS, protocol 13/13 PASS.
+No hardware or serial device used.
