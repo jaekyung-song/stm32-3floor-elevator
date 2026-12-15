@@ -17,15 +17,15 @@
 
 ## 1. Demo
 
-![STM32 3층 엘리베이터 실물](docs/images/elevator-model.jpg)
-
-![PC GUI](docs/images/gui-demo.jpg)
-
-11월 발표자료에 포함된 실제 모형 및 GUI 화면입니다.
-
 **[실물 시연 영상 (MP4 원본 다운로드)](https://github.com/jaekyung-song/stm32-3floor-elevator/releases/download/v1.0.0/elevator-demo.mp4)** · [Release v1.0.0](https://github.com/jaekyung-song/stm32-3floor-elevator/releases/tag/v1.0.0)
 
-2026년 11월 제작 당시의 시연 영상입니다. 일반 Git 파일 용량 제한을 초과하여 Release 자산으로 등록했으며, 원본 파일과 바이트 수(112,297,073 bytes) 및 SHA-256이 일치합니다. 기본 운행, 중간 정차 및 재출발, PC GUI 연동을 확인할 수 있습니다.
+[![STM32 3층 엘리베이터 실물](docs/images/elevator-featured.jpg)](docs/images/elevator-model.jpg)
+
+[실제 모형 사진 원본](docs/images/elevator-model.jpg) · [PC GUI 화면](docs/images/gui-demo.jpg)
+
+11월 발표자료에 포함된 사진입니다. 대표 이미지는 원본 비율을 유지하여 4:3 화면에 맞춘 미리보기이며, 원본 사진은 별도로 보존했습니다.
+
+2026년 11월 제작 당시의 시연 영상입니다. 일반 Git 파일 용량 제한을 초과하여 Release 자산으로 등록했으며, 원본과 파일 크기(112,297,073 bytes) 및 SHA-256 해시가 일치합니다. 기본 운행, 중간 정차 및 재출발, PC GUI 연동을 확인할 수 있습니다.
 
 ## 2. Contribution
 
@@ -33,7 +33,7 @@
 | --- | --- |
 | **개인 · 출력 및 통신** | [거리 측정 및 필터링](Core/Src/ap/service/ruler/ruler.c), [LCD 출력 통합](Core/Src/ap/service/display/display.c), [부저 알림](Core/Src/ap/service/sound/sound.c), [UART 요청·응답 연동](Core/Src/ap/service/remote/remote.c), [PC GUI](pc_app/) |
 | **팀원 · 입력 및 제어** | [운행 FSM 및 호출 처리](Core/Src/ap/service/elevator/elevator.c), 포토인터럽터, 층 LED, 스텝모터 제어 |
-| **통합 영역** | [Application 루프 및 EXTI 분배, 방향 연동](Core/Src/ap/ap_main.c), 하드웨어 및 기능 통합 |
+| **공동 통합** | [Application 루프 및 EXTI 분배, 방향 연동](Core/Src/ap/ap_main.c), 하드웨어 및 기능 통합 |
 | **기존 활용** | STM32 HAL, CMSIS 및 실습 기반 주변장치 드라이버 |
 
 발표자료의 역할 구분에 근거한 기능별 담당 범위입니다. 모든 관련 함수 또는 드라이버를 독자 작성했다는 의미는 아닙니다.
@@ -120,7 +120,7 @@ flowchart TD
 | --- | --- | --- | --- | --- | --- |
 | 내용 | `0xAA` | 1 + N | 명령 | N bytes | `(LEN + CMD + sum(payload)) & 0xFF` |
 
-수신 파서는 LEN 1–15를 허용합니다. 인터럽트에서 유효 프레임을 큐에 저장하고 메인 루프에서 처리합니다. GUI는 수신 스레드와 UI 스레드를 큐로 분리하며, 운행 상태 200 ms 및 온습도·시간 1초 간격으로 조회를 시도합니다. 이동 요청 응답과 실제 도착 상태는 구분합니다.
+수신 파서는 LEN 1–15를 허용합니다. 인터럽트에서 유효 프레임을 큐에 저장하고 메인 루프에서 처리합니다. GUI는 수신 스레드와 UI 스레드를 큐로 분리합니다. 운행 상태는 200 ms마다, 온습도·시간은 1초마다 조회를 시도하며 응답 타임아웃은 500 ms입니다. 이동 요청 응답과 실제 도착 상태는 구분합니다.
 
 [명령 및 응답 명세](docs/protocol.md)
 
@@ -166,7 +166,7 @@ GitHub 초기 커밋 `dc699c0`을 별도 검증 Workspace에 가져와 원본 �
 | 항목 | 결과 | 검증 범위 |
 | --- | --- | --- |
 | 거리 변환 | 22,001/22,001 입력 일치 · 최대 절삭 오차 0.999 cm | 가상 ECHO 1,000–23,000 μs, 기존 ruler.c 실행 |
-| Median Filter | 6/6 일치 · MAE 17.833 → 0.500 cm | 가상 50 cm 기준, 각 창의 마지막 원시값 대비 필터 출력 |
+| Median Filter | 6/6 일치 · 평균 절대 오차(MAE) 17.833 → 0.500 cm | 가상 50 cm 기준, 각 창의 마지막 원시값 대비 필터 출력 |
 | UART 전송 시간 | 층 호출 0.868 ms · 상태 조회 1.215 ms | 115200 bps, 8N1 기준 요청·응답 직렬화 시간 계산 |
 
 거리 결과는 소프트웨어 정수 연산 및 합성 입력의 필터 효과이며, 실제 센서 정확도가 아닙니다. UART 값은 이론적 전송 시간으로 MCU 처리·큐·USB·OS 지연을 포함하지 않습니다. 기존 26개 PC 단위 테스트와 구분한 추가 분석입니다.
@@ -218,7 +218,7 @@ stm32-3floor-elevator/
 - 일부 동기식 HAL 호출 및 DHT11 읽기 때문에 실제 모터 스텝 간격이 지연될 수 있습니다.
 - UART 수신 링 큐는 4슬롯 중 최대 3패킷을 보관하며, 가득 찰 때 신규 패킷을 폐기합니다.
 - 거리 필터링은 표시 안정화를 위한 처리이며 거리 오차, 반복 운행 성공률 및 실제 응답 시간을 정량 검증하지 않았습니다.
-- 실물 재검증과 전체 UART 연동 시험은 아직 수행하지 않았습니다. MCU 재빌드에서 확인한 `display.c`의 문자열 출력 길이 경고는 향후 개선 대상으로 남겨 두었습니다.
+- 실물 재검증 및 실제 UART 전기적 연결에서의 왕복 응답 시간 계측은 수행하지 않았습니다. MCU 재빌드에서 확인한 `display.c`의 문자열 출력 길이 경고는 향후 개선 대상으로 남겨 두었습니다.
 
 ## 10. Source & Attribution
 
