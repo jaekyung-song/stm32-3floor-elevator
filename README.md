@@ -21,7 +21,11 @@
 
 ![PC GUI](docs/images/gui-demo.jpg)
 
-11월 발표자료에 포함된 실제 모형 및 GUI 화면입니다. 원본 MP4는 일반 Git 파일 용량 제한을 초과하므로 별도 Release 자산으로 등록 예정입니다. 현재 저장소 준비본에는 영상 링크를 넣지 않았습니다.
+11월 발표자료에 포함된 실제 모형 및 GUI 화면입니다.
+
+**[실물 시연 영상 (MP4 원본 다운로드)](https://github.com/jaekyung-song/stm32-3floor-elevator/releases/download/v1.0.0/elevator-demo.mp4)** · [Release v1.0.0](https://github.com/jaekyung-song/stm32-3floor-elevator/releases/tag/v1.0.0)
+
+2026년 11월 제작 당시 시연 영상이며, 일반 Git 파일 용량 제한을 초과하여 Release 자산으로 등록했습니다 (112,297,073 bytes). 기본 운행, 중간 정차 및 재출발, PC GUI 연동을 확인할 수 있습니다.
 
 ## 2. Contribution
 
