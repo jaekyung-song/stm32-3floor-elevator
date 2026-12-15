@@ -1,0 +1,34 @@
+Source: 20261105_elevator.zip
+SHA-256: bdfd2855840fc3a012e78ab222e156a375adc4b9f888331c0f6be5756254a995
+
+C ruler (mock HAL / HC-SR04)
+PASS initial unknown
+PASS single value
+PASS median
+PASS two differing hold
+PASS two identical
+PASS ascending reject decrease
+PASS ascending accept increase
+PASS descending reject increase
+PASS descending accept decrease
+PASS stationary unrestricted
+PASS empty window unknown
+PASS task converts 1000us to 17cm
+PASS task ignores failed echoes
+13/13
+
+Python protocol
+PASS call frame exact bytes
+PASS empty request
+PASS fragmented frame
+PASS concatenated frames
+PASS checksum rejection
+PASS noise and invalid length recovery
+PASS oversized payload rejection
+PASS maximum accepted frame
+PASS status decoding
+PASS unknown floor and distance
+PASS distance big endian
+PASS temperature and error
+PASS RTC formatting
+13/13

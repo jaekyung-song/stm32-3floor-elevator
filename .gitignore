@@ -1,0 +1,14 @@
+/Debug/
+/Release/
+/.metadata/
+*.elf
+*.map
+*.list
+*.o
+*.d
+*.su
+*.cyclo
+__pycache__/
+*.py[cod]
+.venv/
+tests/.build/

@@ -1,0 +1,174 @@
+# STM32 3-Floor Elevator
+
+**STM32 기반 3층 엘리베이터 제어 시스템 · Embedded Firmware / Sensor Processing**
+
+3층 엘리베이터 모형의 위치 감지와 운행 제어에 초음파 거리 표시 안정화, LCD·부저 안내 및 UART 기반 PC GUI를 통합한 프로젝트입니다.
+
+`NUCLEO-F411RE` · `C` · `STM32 HAL` · `EXTI` · `Timer` · `I2C` · `UART` · `Python`
+
+**2인 팀 프로젝트** · 2026.11 · 출력 및 통신 담당 · 11월 9일 발표자료 기준
+
+[실물 시연](#1-demo) · [개인 기여도](#2-contribution) · [시스템 설계](#3-system-architecture) · [검증 결과](#6-verification--results) · [빌드 가이드](docs/build.md)
+
+| 거리 처리 로직 | PC UART 프로토콜 | 원본 보존 |
+| :---: | :---: | :---: |
+| **13/13 PASS** | **13/13 PASS** | **148/148 일치** |
+| PC 단위 테스트 | PC 단위 테스트 | 선별 파일 SHA-256 |
+
+## 1. Demo
+
+![STM32 3층 엘리베이터 실물](docs/images/elevator-model.jpg)
+
+![PC GUI](docs/images/gui-demo.jpg)
+
+11월 발표자료에 포함된 실제 모형 및 GUI 화면입니다. 원본 MP4는 일반 Git 파일 용량 제한을 초과하므로 별도 Release 자산으로 등록 예정입니다. 현재 저장소 준비본에는 영상 링크를 넣지 않았습니다.
+
+## 2. Contribution
+
+| 구분 | 담당 범위 |
+| --- | --- |
+| **개인 · 출력 및 통신** | [거리 측정 및 필터링](Core/Src/ap/service/ruler/ruler.c), [LCD 출력 통합](Core/Src/ap/service/display/display.c), [부저 알림](Core/Src/ap/service/sound/sound.c), [UART 요청·응답 연동](Core/Src/ap/service/remote/remote.c), [PC GUI](pc_app/) |
+| **팀원 · 입력 및 제어** | [운행 FSM 및 호출 처리](Core/Src/ap/service/elevator/elevator.c), 포토인터럽터, 층 LED, 스텝모터 제어 |
+| **통합 영역** | [Application 루프 및 EXTI 분배, 방향 연동](Core/Src/ap/ap_main.c), 하드웨어 및 기능 통합 |
+| **기존 활용** | STM32 HAL, CMSIS 및 실습 기반 주변장치 드라이버 |
+
+발표자료의 역할 구분에 근거한 기능별 담당 범위입니다. 모든 관련 함수 또는 드라이버를 독자 작성했다는 의미는 아닙니다.
+
+## 3. System Architecture
+
+```mermaid
+flowchart TD
+    BTN[Floor buttons] --> E[Elevator FSM]
+    PH[Photo interrupters] --> EX[EXTI callback]
+    EX --> P[Photo sensor driver] --> E
+    E --> M[Stepper motor]
+    E --> LED[Floor LEDs]
+    E --> S[Sound service] --> B[TIM1 PWM buzzer]
+    US[HC-SR04] --> EX
+    EX --> R[Ruler service / TIM10]
+    E -->|Direction via ap_main| R
+    DHT[DHT11] --> T[TempHumid]
+    RTC[DS3231] --> C[TimeClock]
+    E --> D[Display]
+    R --> D
+    T --> D
+    C --> D
+    D --> LCD[I2C LCD]
+    PC[Python GUI] <-->|USART2| U[UART packet parser]
+    U --> Q[RX packet queue] --> REM[Remote service]
+    REM --> E
+    R --> REM
+    T --> REM
+    C --> REM
+    REM --> U
+```
+
+`ap_main()`의 Super Loop에서 각 서비스를 순차 호출합니다. 주기 확인은 주로 `HAL_GetTick()`을 사용하고, 센서·UART 수신은 인터럽트를 활용합니다. DHT11과 일부 I2C·UART 드라이버는 차단 동작을 포함하므로 전체가 완전한 비차단 구조는 아닙니다.
+
+## 4. Hardware & Configuration
+
+| 항목 | 사양 |
+| --- | --- |
+| MCU / Clock | STM32F411RET6 / 100 MHz |
+| 개발 환경 | STM32CubeIDE, CubeMX 6.18.1, STM32Cube FW_F4 V1.28.3 |
+| 구동 | 28BYJ-48 스텝모터 / ULN2003 (발표자료) |
+| 층 감지 | 포토인터럽터 3개 / EXTI rising |
+| 거리 | HC-SR04 / TIM10 1 μs tick / EXTI 양 에지 |
+| 환경·표시 | DHT11, DS3231, 16×2 LCD / I2C1 100 kHz |
+| 소리 | TIM1 CH4 PWM |
+| PC 통신 | USART2 115200 bps, 8N1 / Python, Tkinter, PySerial |
+
+[핀 매핑 및 재빌드 방법](docs/build.md)
+
+## 5. Design & Implementation
+
+### Distance processing — 개인 담당
+
+```mermaid
+flowchart TD
+    A[Trigger attempt every 30 ms] --> B[Echo duration / TIM10]
+    B --> C[Valid echo to integer cm]
+    C --> D[100 ms sample window]
+    D --> E{Samples}
+    E -->|None| N[Unknown distance]
+    E -->|All equal| F[Candidate]
+    E -->|At least 3 and not equal| G[Median of last 3] --> F
+    E -->|Two different| H[Keep previous]
+    F --> I{Direction-compatible?}
+    I -->|Yes or unknown previous| J[Update display]
+    I -->|No| H
+```
+
+- `echo_us × 17 / 1000` 정수 연산으로 cm를 계산합니다.
+- 30 ms 측정 시도, 100 ms 판단 창, 최대 8개 샘플 버퍼를 사용합니다.
+- 상승 시 감소 후보, 하강 시 증가 후보를 제외합니다. 정지 시 방향 제한을 적용하지 않습니다.
+- 초음파는 거리 표시용입니다. 실제 층 도착 및 정지는 포토인터럽터로 판단합니다.
+
+### LCD & sound — 개인 담당
+
+`display` 서비스에서 층·거리·온습도·시각 값을 모아 16자 단위 문장을 구성하고 이전 줄과 다를 때만 LCD에 전송합니다. 화면 갱신 확인은 100 ms, 하단 페이지 전환은 5초 간격입니다. 부저는 TIM1 PWM으로 수락음과 도착음을 구분하며, 도착음 시퀀스 중 호출음은 무시합니다.
+
+### UART & PC GUI — 개인 담당
+
+| Frame | SOF | LEN | CMD | Payload | CKSUM |
+| --- | --- | --- | --- | --- | --- |
+| 내용 | `0xAA` | 1 + N | 명령 | N bytes | `(LEN + CMD + sum(payload)) & 0xFF` |
+
+수신 파서는 LEN 1–15를 허용합니다. 인터럽트에서 유효 프레임을 큐에 저장하고 메인 루프에서 처리합니다. GUI는 수신 스레드와 UI 스레드를 큐로 분리하며, 운행 상태 200 ms 및 온습도·시간 1초 간격으로 조회를 시도합니다. 이동 요청 응답과 실제 도착 상태는 구분합니다.
+
+[명령 및 응답 명세](docs/protocol.md)
+
+### Elevator FSM — 팀원 담당
+
+`HOMING`, `IDLE`, `MOVING`, `DOOR` 상태를 사용합니다. 시작 시 위치를 확인하거나 아래 방향으로 탐색하고, 진행 방향 앞쪽의 유효한 요청을 받아 중간 정차합니다. 도착 대기 2초 후 남은 요청을 처리하며, 층 감지가 30초 동안 없으면 정지합니다. 이 교육용 모형의 정지 로직은 인증된 산업용 안전장치가 아닙니다.
+
+## 6. Verification & Results
+
+| 검증 대상 | 결과 | 확인 범위 |
+| --- | --- | --- |
+| 거리 처리 서비스 | **13/13 PASS** | 실제 ruler.c + 모의 HAL/센서 |
+| PC UART 프로토콜 | **13/13 PASS** | 실제 protocol.py 프레임 및 응답 해석 |
+| Python 문법 검사 | **3/3 PASS** | compile() |
+| 원본 보존 | **148/148 일치** | 선별 파일 SHA-256 |
+| 실물 동작 | 기존 11월 시연 기록 | 재검증 아님 |
+| MCU 전체 재빌드 | 미수행 | STM32CubeIDE Clean Build 예정 |
+
+12월 15일 준비본에서 PC 테스트를 다시 실행했습니다. 테스트는 실제 UART ISR, 센서·모터, GUI 실행 및 MCU 전체 빌드를 보증하지 않습니다.
+
+[테스트 코드](tests/) · [실행 로그](docs/results/host-tests.txt) · [검증 범위](docs/results/verification.md)
+
+## 7. Troubleshooting
+
+| 문제 | 원인 및 해결 |
+| --- | --- |
+| LCD 글자가 섞임 | 여러 서비스가 같은 줄을 직접 변경 → display로 출력 담당 통합 및 줄 캐싱 |
+| 이동 중 거리 표시가 멈춤 | 센서 설치 방향과 필터 방향이 반대 → 상승 증가, 하강 감소로 일치 |
+
+위 내용은 11월 9일 발표자료에 기록된 해결 과정이며 정량 개선율은 측정하지 않았습니다.
+
+## 8. Build & Reproduce
+
+[빌드 및 실행 가이드](docs/build.md)를 참고하세요.
+
+```text
+stm32-3floor-elevator/
+├── Core/           # Application, Service, Driver, HAL 연동
+├── Drivers/        # CMSIS / STM32 HAL
+├── pc_app/         # Python GUI 및 UART 프로토콜
+├── tests/          # PC 단위 테스트
+├── docs/           # 사진, 기술 문서, 검증 로그 및 출처
+└── *.ioc / *.ld    # CubeMX 및 링커 설정
+```
+
+## 9. Limitations & Next Steps
+
+- 일부 동기식 HAL 호출 및 DHT11 읽기 때문에 실제 모터 스텝 간격이 지연될 수 있습니다.
+- UART 수신 링 큐는 4슬롯 중 최대 3패킷을 보관하며, 가득 찰 때 신규 패킷을 폐기합니다.
+- 거리 필터링은 표시 안정화를 위한 처리이며 거리 오차, 반복 운행 성공률 및 실제 응답 시간을 정량 검증하지 않았습니다.
+- 실물 재검증, 전체 UART 연동 시험 및 STM32CubeIDE 재빌드는 아직 수행하지 않았습니다.
+
+## 10. Source & Attribution
+
+2인 팀 프로젝트의 보관 소스를 기준으로 정리했습니다. 직접 구현 범위, 팀원 담당 범위 및 기존 라이브러리를 구분합니다. 원본 코드 및 라이선스 표기는 유지했으며 별도의 포괄 라이선스를 부여하지 않습니다. 팀 공동 자료 및 제3자 자료는 공개·재배포 권한 확인이 필요합니다.
+
+[소스 출처 및 검토](docs/source-review.md)
