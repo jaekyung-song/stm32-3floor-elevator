@@ -10,7 +10,7 @@
 
 ## Exclusions and additions
 
-Excluded: Debug build outputs, Python bytecode/cache, auxiliary `녹음 2026-11-06 174713.mp4`, alternate presentations, instructor materials and full presentation recording. Original presentation/PDF remain separate, unmodified, for Notion. Original demonstration MP4 is separate because it exceeds 100 MiB; use a Release asset after permission review.
+Excluded: Debug build outputs, Python bytecode/cache, auxiliary `녹음 2026-11-06 174713.mp4`, alternate presentations, instructor materials and full presentation recording. Original presentation/PDF remain separate, unmodified, for Notion. Original demonstration MP4 is separate because it exceeds 100 MiB; published as a Release asset at `v1.0.0`.
 
 Added: README, docs, tests (December review), `.gitignore`, `.gitattributes`, `pc_app/requirements.txt`. Hardware images extracted from final presentation (`image2.jpg`, `image3.jpg`) and rotated using EXIF orientation with metadata removed; GUI image copied from `image16.jpeg`. They are illustrative presentation-derived images, not newly captured hardware verification.
 
@@ -22,6 +22,8 @@ Bytes: 112297073
 SHA-256: `0e54175313ffd6509736391ad41a5482b2057cddd87ce999d1719c5ec22a6795`  
 No re-encoding or editing.
 
+Published Release asset: [elevator-demo.mp4](https://github.com/jaekyung-song/stm32-3floor-elevator/releases/download/v1.0.0/elevator-demo.mp4). On 2026-12-15, the GitHub Release API reported the same byte count and SHA-256 digest as the original media manifest.
+
 ## Attribution / publication
 
-The 2-person presentation assigns input and control to the teammate and output and communication to the portfolio author. Existing source headers (including `kccistc` and `rhoblack`) are unchanged; individual function authorship cannot be established solely from the shared source. HAL/CMSIS licensing files are preserved under Drivers. No additional blanket LICENSE is granted. This candidate is not yet published. Confirm permission for team sources, photos, demo video, and any education-derived code before a Public repository or Notion publication.
+The 2-person presentation assigns input and control to the teammate and output and communication to the portfolio author. Existing source headers (including `kccistc` and `rhoblack`) are unchanged; individual function authorship cannot be established solely from the shared source. HAL/CMSIS licensing files are preserved under Drivers. No additional blanket LICENSE is granted. The repository is now public. Permission for team sources, photos, demo video, and any education-derived code must be ensured by the project participants; publication status alone does not establish permission.
