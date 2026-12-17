@@ -19,7 +19,7 @@
 
 **핵심 코드:** [거리 처리](Core/Src/ap/service/ruler/ruler.c) · [LCD 출력](Core/Src/ap/service/display/display.c) · [PC 프로토콜](pc_app/protocol.py)
 
-**Notion:** [프로젝트 상세 및 PDF](https://app.notion.com/p/4375d7e0a4f0811baf8def5e29010f86) · [전체 포트폴리오](https://app.notion.com/p/4315d7e0a4f0806fae59e16c27ac04a9)  
+**Notion:** [프로젝트 상세 및 PDF](https://slender-abacus-67e.notion.site/4375d7e0a4f0811baf8def5e29010f86) · [전체 포트폴리오](https://slender-abacus-67e.notion.site/Engineering-Portfolio-4315d7e0a4f0806fae59e16c27ac04a9)  
 **검증 자료:** [상세 기록](docs/results/verification.md) · [빌드 가이드](docs/build.md)
 
 ## 1. Demo
