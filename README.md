@@ -15,6 +15,13 @@
 | **13/13 PASS** | **21/21 PASS** | **PASS** | **148/148 일치** |
 | PC 단위 테스트 | 모의 HAL 연동 검증 | 0 errors, 1 warning | 선별 파일 SHA-256 |
 
+**핵심 설계 판단:** 중앙값·이동 방향 기반 거리 표시와 MCU C–Python 프로토콜 호환성 검증.
+
+**핵심 코드:** [거리 처리](Core/Src/ap/service/ruler/ruler.c) · [LCD 출력](Core/Src/ap/service/display/display.c) · [PC 프로토콜](pc_app/protocol.py)
+
+**Notion:** [프로젝트 상세 및 PDF](https://app.notion.com/p/4375d7e0a4f0811baf8def5e29010f86) · [전체 포트폴리오](https://app.notion.com/p/4315d7e0a4f0806fae59e16c27ac04a9)  
+**검증 자료:** [상세 기록](docs/results/verification.md) · [빌드 가이드](docs/build.md)
+
 ## 1. Demo
 
 **[실물 시연 영상 (MP4 원본 다운로드)](https://github.com/jaekyung-song/stm32-3floor-elevator/releases/download/v1.0.0/elevator-demo.mp4)** · [Release v1.0.0](https://github.com/jaekyung-song/stm32-3floor-elevator/releases/tag/v1.0.0)
